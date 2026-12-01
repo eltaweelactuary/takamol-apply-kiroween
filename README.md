@@ -101,10 +101,6 @@ android/     Trusted Web Activity wrapper
 - Tracking data is deleted after 90 days or on account deletion.
 - CV text, posting text and tokens are never logged.
 
-## Prior work disclosure
-
-No code was carried over from earlier projects. The idea of a multi-reviewer CV critique comes from a private Google Apps Script tool the author used for his own applications in September-October 2026. Takamol Apply was written from scratch with a new architecture.
-
 ## License
 
 MIT, see [LICENSE](LICENSE).
