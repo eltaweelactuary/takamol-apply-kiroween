@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "uk.takamol.apply",
+      "sha256_cert_fingerprints": [
+        "6D:58:14:EC:2A:8A:6D:9E:68:3D:43:EE:06:7E:00:E1:58:98:B7:56:9D:A8:1F:06:A6:5E:42:81:86:F1:C9:D9"
+      ]
+    }
+  }
+]

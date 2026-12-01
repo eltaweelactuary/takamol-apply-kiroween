@@ -1,0 +1,25 @@
+name = "takamol-apply-api"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+FIREBASE_PROJECT_ID = "your-firebase-project-id"
+ALLOWED_ORIGIN = "https://your-app.pages.dev"
+DAILY_FREE_CAP = "100"
+# Set these as secrets, not here:
+#   wrangler secret put ADMIN_EMAILS      (comma-separated admin emails)
+#   wrangler secret put INSTAPAY_HANDLE   (payment handle shown to users)
+# Free Gemini tier for the beta: Google may use prompts to improve its products.
+GEMINI_TIER = "free"
+GEMINI_MODELS = ""
+DISPOSABLE_DOMAINS = ""
+
+[[d1_databases]]
+binding = "DB"
+database_name = "takamol-apply"
+database_id = "your-d1-database-id"   # from: wrangler d1 create takamol-apply
+
+[triggers]
+crons = ["0 3 * * *"]
+
+# Secret (never here): wrangler secret put GEMINI_API_KEY

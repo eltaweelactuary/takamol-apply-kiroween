@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Worker tests on save",
+  "description": "When a Worker source file changes, run the unit tests and check the change against the EARS requirements in the spec.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["worker/src/**/*.js"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A Worker source file changed. Run `npm test` in the worker folder and report failures. Then check the changed code against .kiro/specs/takamol-apply/requirements.md: credits change only on the server with atomic conditional SQL (R2, R3, R4), a failed generation refunds the credit (R3), and the Gemini key never leaves the Worker (R5). List any requirement the change breaks."
+  }
+}

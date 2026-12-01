@@ -1,0 +1,47 @@
+plugins {
+    id "com.android.application"
+}
+
+android {
+    namespace "uk.takamol.apply"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "uk.takamol.apply"
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName "0.1.0"
+    }
+
+    // Release key comes from CI secrets; the keystore is never committed.
+    signingConfigs {
+        release {
+            def ks = System.getenv("APPLY_KEYSTORE")
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv("APPLY_KEYSTORE_PASSWORD")
+                keyAlias "takamolapply"
+                keyPassword System.getenv("APPLY_KEYSTORE_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    // Trusted Web Activity: opens the site in Chrome full screen, so Google sign-in works
+    // (Google blocks sign-in inside plain WebViews).
+    implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.5.0"
+}

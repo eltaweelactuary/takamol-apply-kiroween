@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Arabic and English UI parity",
+  "description": "When UI strings change, make sure every key exists in both Arabic and English and that product rules are respected.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["web/app.js", "web/index.html"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Compare the Arabic and English string tables in web/app.js. List any key that exists in one language only. Check new copy against .kiro/steering/product.md: no invented facts about the candidate and no unmeasured outcome claims (such as '3x more interviews'). Arabic text must render right-to-left."
+  }
+}

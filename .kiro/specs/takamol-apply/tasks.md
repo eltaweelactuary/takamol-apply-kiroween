@@ -1,0 +1,30 @@
+# Tasks: Takamol Apply
+
+- [x] 1. Spec: requirements, design, tasks
+- [x] 2. Steering: product, tech, security
+- [x] 3. Worker backend
+  - [x] 3.1 D1 schema (`worker/schema.sql`), applied to remote D1 `takamol-apply`
+  - [x] 3.2 Firebase ID token verification
+  - [x] 3.3 Account record + disposable-email check (R1)
+  - [x] 3.4 Atomic credit / trial reservation and refund (R2, R3); trial stays used after account deletion (hashed email)
+  - [x] 3.5 Gemini panel + writer calls with timeout fallback (R3)
+  - [x] 3.6 InstaPay payment request + admin approval (R4)
+  - [x] 3.7 Daily cleanup cron + account deletion (R5)
+  - [x] 3.8 Deployed: https://takamol-apply-api.atomiceltaweel.workers.dev (health, packages, 401 on bad token verified)
+  - [x] 3.9 GEMINI_API_KEY secret set (free tier). gemini-3.6-flash and 3.5-flash-lite respond; flash-latest returned 503
+  - [ ] 3.10 Rotate the Gemini key and restrict it to the Generative Language API
+- [x] 4. Frontend on Cloudflare Pages: https://takamol-apply.pages.dev (sign-in, generate, results, pricing, history, admin, delete)
+  - [ ] 4.1 Owner: add `takamol-apply.pages.dev` to Firebase Auth authorized domains; enable Email link sign-in
+- [x] 5. Export: copy, real Word (.docx, `web/docx.js`, checked with python-docx), print-to-PDF (R6)
+  - [x] 5.1 Send from the user's Gmail with CV + cover letter attached (.docx), replacing the mailto link (R7)
+  - [x] 5.2 Open pixel + click redirects + tracking table; live check `worker/test/tracking-e2e.ps1` passed (R8)
+  - [ ] 5.3 Owner: enable Gmail API on project gen-lang-client-0664382233 and add the `gmail.send` scope to the OAuth consent screen
+  - [ ] 5.4 Owner: send one real application to yourself and confirm the attachments, the open and a click
+- [x] 6. Privacy policy + terms (AR/EN), including the free-tier disclosure
+- [x] 7. API end-to-end test (`worker/test/e2e.ps1`): 402 without credits, generate OK in 28 s (fit 82, 3 gaps, 3 experts), credit deducted, run stored, account deleted
+  - [ ] 7.1 Browser test of Google sign-in and the UI by the owner
+- [ ] 8. Switch to the paid Gemini tier before charging users (set `GEMINI_TIER = "paid"`)
+- [ ] 9. Closed beta (20 users)
+- [x] 10. Kiroween submission: public repo (secrets moved to `wrangler secret put`), agent hooks for tests, secret scan and bilingual UI, README
+  - [ ] 10.1 Demo video < 3 min on YouTube
+  - [ ] 10.2 Devpost form, DEV blog post, social post

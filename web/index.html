@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Takamol Apply | CV وخطاب تقديم لكل وظيفة</title>
+  <meta name="description" content="Takamol Apply: a CV and cover letter tailored to each job, after a three-expert review.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="brand"><span class="dot">T</span> Takamol Apply</div>
+    <div class="spacer"></div>
+    <span id="balance" class="balance hidden"></span>
+    <button id="langBtn" class="btn-ghost" type="button">English</button>
+    <button id="signOutBtn" class="btn-ghost hidden" type="button" data-i18n="signOut"></button>
+  </div>
+</header>
+
+<main>
+  <!-- Landing (signed out) -->
+  <section id="landing">
+    <div class="hero">
+      <h1 data-i18n="heroTitle"></h1>
+      <p data-i18n="heroSub"></p>
+      <div class="row">
+        <button id="googleBtn" class="btn" type="button" data-i18n="signInGoogle"></button>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <input id="emailInput" type="text" inputmode="email" autocomplete="email" style="max-width:320px" data-i18n-ph="emailPh">
+        <button id="emailBtn" class="btn-ghost" type="button" data-i18n="signInEmail"></button>
+      </div>
+      <p id="emailSent" class="hint hidden" style="color:#fff" data-i18n="emailSent"></p>
+      <div class="chips">
+        <span class="chip" data-i18n="chip1"></span>
+        <span class="chip" data-i18n="chip2"></span>
+        <span class="chip" data-i18n="chip3"></span>
+      </div>
+    </div>
+
+    <div class="steps">
+      <div class="step"><b data-i18n="s1t"></b><span data-i18n="s1d"></span></div>
+      <div class="step"><b data-i18n="s2t"></b><span data-i18n="s2d"></span></div>
+      <div class="step"><b data-i18n="s3t"></b><span data-i18n="s3d"></span></div>
+    </div>
+
+    <div class="card" style="margin-top:20px">
+      <h2 data-i18n="valueTitle"></h2>
+      <table>
+        <thead><tr><th></th><th data-i18n="vManual"></th><th>Takamol Apply</th></tr></thead>
+        <tbody>
+          <tr><td data-i18n="vTime"></td><td data-i18n="vTimeManual"></td><td data-i18n="vTimeApp"></td></tr>
+          <tr><td data-i18n="vTailor"></td><td data-i18n="vTailorManual"></td><td data-i18n="vTailorApp"></td></tr>
+          <tr><td data-i18n="vReview"></td><td data-i18n="vReviewManual"></td><td data-i18n="vReviewApp"></td></tr>
+        </tbody>
+      </table>
+      <p class="hint" data-i18n="valueNote"></p>
+    </div>
+  </section>
+
+  <!-- App (signed in) -->
+  <section id="app" class="hidden">
+    <div id="tierNotice" class="notice hidden" style="margin-bottom:16px" data-i18n="freeTierNotice"></div>
+
+    <div class="card">
+      <h2 data-i18n="newApp"></h2>
+      <div class="grid2">
+        <div>
+          <label for="postingText" data-i18n="postingLabel"></label>
+          <textarea id="postingText" data-i18n-ph="postingPh"></textarea>
+          <label for="images" data-i18n="imagesLabel"></label>
+          <input id="images" type="file" accept="image/png,image/jpeg,image/webp" multiple>
+          <div id="thumbs" class="thumbs"></div>
+        </div>
+        <div>
+          <label for="cvText" data-i18n="cvLabel"></label>
+          <textarea id="cvText" data-i18n-ph="cvPh"></textarea>
+          <p class="hint" data-i18n="cvHint"></p>
+          <label class="row" style="font-weight:400"><input id="rememberCv" type="checkbox" checked> <span data-i18n="rememberCv"></span></label>
+        </div>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <button id="generateBtn" class="btn" type="button" data-i18n="generate"></button>
+        <span id="genStatus" class="hint"></span>
+      </div>
+      <div id="genError" class="error hidden" style="margin-top:12px"></div>
+    </div>
+
+    <div id="result" class="hidden">
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <div>
+            <h2 id="resJob" style="margin-bottom:4px"></h2>
+            <div id="resSummary" class="hint"></div>
+          </div>
+          <div style="text-align:center"><div id="resScore" class="score"></div><div class="hint" data-i18n="fit"></div></div>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="card"><h2 data-i18n="gaps"></h2><div id="resGaps"></div></div>
+        <div class="card"><h2 data-i18n="panel"></h2><div id="resExperts"></div></div>
+      </div>
+      <div class="card">
+        <div class="row" style="justify-content:space-between"><h2 data-i18n="cvOut"></h2>
+          <div class="row">
+            <button class="btn-ghost" type="button" data-copy="cv" data-i18n="copy"></button>
+            <button class="btn-ghost" type="button" data-word="cv" data-i18n="word"></button>
+            <button class="btn-ghost" type="button" data-print="cv" data-i18n="pdf"></button>
+          </div></div>
+        <div id="resCv" class="doc"></div>
+      </div>
+      <div class="card">
+        <div class="row" style="justify-content:space-between"><h2 data-i18n="clOut"></h2>
+          <div class="row">
+            <button class="btn-ghost" type="button" data-copy="cl" data-i18n="copy"></button>
+            <button class="btn-ghost" type="button" data-word="cl" data-i18n="word"></button>
+            <button class="btn-ghost" type="button" data-print="cl" data-i18n="pdf"></button>
+          </div></div>
+        <div id="resCl" class="doc"></div>
+      </div>
+      <div class="card">
+        <h2 data-i18n="sendTitle"></h2>
+        <div id="emailPreview" class="doc" style="max-height:220px"></div>
+        <label for="toEmail" data-i18n="toLabel"></label>
+        <div class="row">
+          <input id="toEmail" type="text" inputmode="email" autocomplete="off" dir="ltr" style="max-width:360px" placeholder="hr@company.com">
+          <button id="sendBtn" class="btn btn-navy" type="button" data-i18n="sendBtn"></button>
+        </div>
+        <p id="sendMsg" class="hint"></p>
+        <p class="hint" data-i18n="sendHint"></p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><h2 data-i18n="sendsTitle"></h2>
+        <button id="sendsRefresh" class="btn-ghost" type="button" data-i18n="refresh"></button></div>
+      <table><thead><tr><th data-i18n="hJob"></th><th data-i18n="hSent"></th><th data-i18n="hOpened"></th><th data-i18n="hClicks"></th></tr></thead>
+        <tbody id="sendsRows"></tbody></table>
+      <p class="hint" data-i18n="trackNote"></p>
+    </div>
+
+    <div class="card" id="pricing">
+      <h2 data-i18n="pricing"></h2>
+      <div id="plans" class="plans"></div>
+      <div id="payBox" class="hidden" style="margin-top:16px">
+        <div class="notice" id="payInstructions"></div>
+        <label for="payRef" data-i18n="payRef"></label>
+        <div class="row">
+          <input id="payRef" type="text" style="max-width:360px" data-i18n-ph="payRefPh">
+          <button id="paySubmit" class="btn" type="button" data-i18n="paySubmit"></button>
+        </div>
+        <p id="payMsg" class="hint"></p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 data-i18n="history"></h2>
+      <table><thead><tr><th data-i18n="hJob"></th><th data-i18n="fit"></th><th data-i18n="hDate"></th><th></th></tr></thead>
+        <tbody id="historyRows"></tbody></table>
+    </div>
+
+    <div class="card hidden" id="adminCard">
+      <h2 data-i18n="admin"></h2>
+      <table><thead><tr><th>Email</th><th data-i18n="hPackage"></th><th>EGP</th><th data-i18n="payRef"></th><th></th></tr></thead>
+        <tbody id="adminRows"></tbody></table>
+    </div>
+
+    <div class="row" style="justify-content:flex-end">
+      <button id="deleteBtn" class="btn-ghost" type="button" style="color:var(--bad)" data-i18n="deleteAccount"></button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span data-i18n="footer"></span> · <a href="privacy.html" data-i18n="privacy"></a>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
