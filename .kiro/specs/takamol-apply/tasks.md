@@ -23,6 +23,8 @@
 - [x] 6. Privacy policy + terms (AR/EN), including the free-tier disclosure
 - [x] 7. API end-to-end test (`worker/test/e2e.ps1`): 402 without credits, generate OK in 28 s (fit 82, 3 gaps, 3 experts), credit deducted, run stored, account deleted
   - [ ] 7.1 Browser test of Google sign-in and the UI by the owner
+- [x] 7.2 Job search from Remotive with approve-before-send flow (R9), `worker/src/jobs.js`, `worker/test/jobs.test.mjs`
+- [x] 7.3 Gap learning plan with search links, and the writer no longer adds gap items to the CV (R10)
 - [ ] 8. Switch to the paid Gemini tier before charging users (set `GEMINI_TIER = "paid"`)
 - [ ] 9. Closed beta (20 users)
 - [x] 10. Kiroween submission: public repo (secrets moved to `wrangler secret put`), agent hooks for tests, secret scan and bilingual UI, README

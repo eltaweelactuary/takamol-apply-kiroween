@@ -5,7 +5,7 @@
   "type": "module",
   "license": "MIT",
   "scripts": {
-    "test": "node --test test/credits.test.mjs test/links.test.mjs test/docx.test.mjs",
+    "test": "node --test test/credits.test.mjs test/links.test.mjs test/docx.test.mjs test/jobs.test.mjs",
     "deploy": "wrangler deploy"
   },
   "devDependencies": {

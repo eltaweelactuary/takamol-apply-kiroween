@@ -5,6 +5,7 @@ import {
 } from "./credits.js";
 import { generate } from "./gemini.js";
 import { prepareSend, markSend, listSends, handleTrackingHit, cleanupSends, deleteSends } from "./tracking.js";
+import { validateJobQuery, searchJobs } from "./jobs.js";
 
 const LIMITS = { cvChars: 30000, postingChars: 20000, images: 4, imageBytes: 4 * 1024 * 1024 };
 const IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp"];
@@ -13,7 +14,7 @@ const RETENTION_MS = 30 * 86400000;
 const STATUS = {
   unauthorized: 401, forbidden: 403, no_credits: 402, trial_cap_reached: 429,
   bad_request: 400, bad_package: 400, payment_not_pending: 409, not_found: 404,
-  gemini_failed: 502, gemini_auth: 500, send_cap_reached: 429,
+  gemini_failed: 502, gemini_auth: 500, send_cap_reached: 429, upstream_error: 502,
 };
 
 function cors(env) {
@@ -80,6 +81,11 @@ async function handle(request, env, ctx) {
        FROM runs WHERE uid = ?1 ORDER BY created_at DESC LIMIT 20`
     ).bind(user.uid).all();
     return json(env, 200, { account, runs: runs.results, isAdmin });
+  }
+
+  // GET /api/jobs?q= — remote job search (signed-in users only, no credit used)
+  if (url.pathname === "/api/jobs" && request.method === "GET") {
+    return json(env, 200, { jobs: await searchJobs(validateJobQuery(url), ctx) });
   }
 
   // POST /api/generate — reserve, run the pipeline, refund on failure

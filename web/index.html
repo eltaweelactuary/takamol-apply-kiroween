@@ -65,6 +65,17 @@
   <section id="app" class="hidden">
     <div id="tierNotice" class="notice hidden" style="margin-bottom:16px" data-i18n="freeTierNotice"></div>
 
+    <div class="card" id="jobsCard">
+      <h2 data-i18n="jobsTitle"></h2>
+      <p class="hint" data-i18n="jobsHint"></p>
+      <div class="row" style="display:flex;gap:8px;flex-wrap:wrap">
+        <input id="jobQuery" style="flex:1;min-width:200px" data-i18n-ph="jobsPh">
+        <button id="jobSearchBtn" class="btn" data-i18n="jobsSearch"></button>
+      </div>
+      <div id="jobsMsg" class="hint"></div>
+      <div id="jobsList"></div>
+    </div>
+
     <div class="card">
       <h2 data-i18n="newApp"></h2>
       <div class="grid2">

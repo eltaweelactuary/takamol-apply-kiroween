@@ -17,13 +17,14 @@ Job seekers in Egypt and the Gulf send one generic CV to dozens of postings. Rec
 
 ## What it does
 
-1. **Paste the job post** as text, or upload up to 4 screenshots of it.
+1. **Find a job** in the built-in search (remote jobs from Remotive, open to applicants worldwide), or paste any job post as text or up to 4 screenshots.
 2. **Paste your CV.**
-3. **A three-expert panel reviews the fit:** a recruiter, a hiring manager and a domain expert each give notes. You get a fit score (0-100) and the top gaps.
-4. **You get a tailored CV and cover letter.** They only rephrase and reorder what is in your CV. They never invent employers, degrees, dates or numbers.
-5. **Export:** copy, download a real Word file (.docx), or print to PDF.
-6. **Send from your own Gmail** with both documents attached. The Gmail token stays in your browser tab and never reaches our server.
-7. **Track it:** see if the email was opened and which links were clicked.
+3. **A three-expert panel reviews the fit:** a recruiter, a hiring manager and a domain expert each give notes. You get a fit score (0-100) and a gap report.
+4. **A learning plan for every gap:** a topic, the kind (course, certificate, practice) and the weeks it takes, with search links to Coursera, edX, Maharah Tech and YouTube. The model never writes course URLs.
+5. **You get a tailored CV and cover letter.** They only rephrase and reorder what is in your CV. Skills you lack stay in the gap report and are never added to the CV.
+6. **Export:** copy, download a real Word file (.docx), or print to PDF.
+7. **Approve, then send from your own Gmail** with both documents attached. Nothing is sent until you review and press Send. The Gmail token stays in your browser tab and never reaches our server.
+8. **Track it:** see if the email was opened and which links were clicked.
 
 The interface is Arabic-first (right-to-left) with a full English version.
 
@@ -35,6 +36,7 @@ One app joins parts that do not usually meet:
 |---|---|
 | Cloudflare Pages (static HTML/CSS/JS) | Bilingual RTL/LTR frontend |
 | Cloudflare Worker + D1 (SQLite) | API, atomic credit ledger, daily cleanup cron |
+| Remotive public jobs API + Workers cache | Job search, cached 30 minutes |
 | Firebase Auth | Google sign-in; the Worker verifies every ID token |
 | Gemini (JSON mode, model fallback) | Three-expert panel and document writer |
 | Hand-built OOXML + ZIP writer (`web/docx.js`) | Real .docx files built in the browser with no library |

@@ -51,5 +51,15 @@ As a job seeker, I want to sign in with Google or an email link, so that my cred
 - WHEN the image loads more than 30 s after sending, THE SYSTEM SHALL count an open. WHEN a tracked link is opened, THE SYSTEM SHALL count a click for that link and redirect only to the URL stored for that email.
 - THE SYSTEM SHALL show the user each sent email with opens and clicks per link, and delete tracking data after 90 days or on account deletion.
 
+### R9. Job search with owner approval
+- WHEN a signed-in user searches for jobs, THE SYSTEM SHALL return up to 20 remote jobs from the Remotive API with title, company, location, date and a link to the original posting, and credit Remotive as the source.
+- WHEN the user chooses a job, THE SYSTEM SHALL copy the posting into the application form and SHALL NOT send anything until the user reviews the documents and presses Send.
+- THE SYSTEM SHALL NOT charge a credit for a search, and SHALL cache search results for 30 minutes.
+
+### R10. Gap learning plan
+- WHEN the panel lists a gap, THE SYSTEM SHALL suggest 1-2 learning topics with a kind (course, certificate, practice) and an estimated number of weeks.
+- THE SYSTEM SHALL build course links as search links on known platforms (Coursera, edX, Maharah Tech, YouTube) and SHALL NOT show a course URL written by the model.
+- THE SYSTEM SHALL NOT add a gap item (skill, language, section) to the tailored CV unless the CV already states it.
+
 ## Out of scope for v1
 Job-board scraping, B2B dashboard, card payment gateway (after company registration).

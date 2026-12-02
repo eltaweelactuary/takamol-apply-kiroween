@@ -63,3 +63,8 @@ th, td { border-bottom: 1px solid var(--line); padding: 8px; text-align: start; 
 footer { color: var(--muted); font-size: 13px; text-align: center; padding: 20px; }
 .pill.ok { background: #e6f6ee; color: #137a43; }
 .hint.ok { color: #137a43; font-weight: 700; }
+.learn { margin: 6px 0 14px; padding: 8px 12px; border-inline-start: 3px solid #EBAB41; background: #fffaf0; border-radius: 6px; font-size: 13px; }
+.learn-item { margin-top: 6px; }
+.learn a { color: #043361; font-weight: 600; }
+.job { padding: 10px 0; border-bottom: 1px solid #e6eaf0; }
+.job .btn.small { padding: 4px 12px; font-size: 13px; margin-top: 6px; }

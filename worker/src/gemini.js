@@ -65,7 +65,8 @@ Return JSON:
  "job": {"title": "", "company": "", "location": "", "language": "en|ar", "must_haves": [""], "nice_to_haves": [""], "keywords": [""]},
  "fit_score": 0-100,
  "fit_summary": "two sentences",
- "gaps": [{"requirement": "", "status": "missing|weak", "advice": "how to address honestly, or say it cannot be covered"}],
+ "gaps": [{"requirement": "", "status": "missing|weak", "advice": "how to address honestly, or say it cannot be covered",
+           "learn": [{"topic": "short search phrase for a course or practice that closes this gap", "kind": "course|certificate|practice", "weeks": 1}]}],
  "experts": [{"role": "Recruiter|Hiring manager|Domain expert", "verdict": "", "notes": [""]}],
  "strategy": {
    "headline": "CV headline for this job",
@@ -75,12 +76,14 @@ Return JSON:
    "cover_letter_angle": ""
  }
 }
-Rules: never assume skills, employers, dates or numbers that the CV does not state. Keep notes short and concrete.`;
+Rules: never assume skills, employers, dates or numbers that the CV does not state. Keep notes short and concrete.
+For each gap give 1-2 "learn" items: a short topic to search for (no URLs, no provider names), the kind, and a realistic number of weeks.`;
 
 const WRITER_PROMPT = `You are a professional CV writer. Follow the PANEL STRATEGY to tailor the CANDIDATE CV to the JOB.
 
 Hard rules:
-- Use only facts present in the CV. Do not add employers, titles, dates, degrees, certificates, tools or numbers.
+- Use only facts present in the CV. Do not add employers, titles, dates, degrees, certificates, tools, languages or numbers.
+- The GAPS list is for the candidate to work on. Never add a gap item (skill, language, section) to the CV unless the CV already states it.
 - You may reorder, merge, shorten and rephrase. Use strong verbs and the job's keywords where the CV supports them.
 - One page to two pages of content. ATS-friendly Markdown: headings, bullet points, no tables, no images.
 - Cover letter: 220-320 words, addressed to the hiring team (or the named recipient), specific to this company and role, no clichés.

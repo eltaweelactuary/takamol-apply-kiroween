@@ -32,6 +32,11 @@ const T = {
     cvPh: "الصق نص الـ CV كامل: الخبرات، والتعليم، والمهارات، والشهادات…",
     cvHint: "انسخ النص من ملف الـ CV (Word أو PDF) والصقه هنا.", rememberCv: "احفظ الـ CV على الجهاز ده بس",
     generate: "اكتبلي الطلب", working: "اللجنة بتراجع والكاتب بيكتب… ده بياخد حوالي دقيقة",
+    learnTitle: "خطة تعلّم تقفل الفجوة دي:", weeks: "أسابيع",
+    jobsTitle: "دوّر على وظيفة", jobsHint: "دوّر على وظايف عن بُعد متاحة للمتقدمين من أي مكان. اختار وظيفة، وراجع الطلب، ومش هيتبعت غير لما توافق.",
+    jobsPh: "مثلًا: data analyst", jobsSearch: "دوّر", jobsLoading: "بندوّر…", jobsNone: "مفيش نتايج. جرّب كلمة أقصر.",
+    jobsCredit: "وظايف عن بُعد من Remotive. افتح الإعلان الأصلي قبل ما تقدّم.", jobsUse: "جهّز الطلب", jobsOpen: "الإعلان الأصلي",
+    jobsPicked: "الوظيفة اتضافت تحت. حط الـ CV بتاعك ودوس اكتبلي الطلب.",
     fit: "التوافق", gaps: "الفجوات وإزاي تعالجها", panel: "رأي اللجنة", cvOut: "الـ CV المفصّل", clOut: "خطاب التقديم",
     copy: "نسخ", word: "Word", pdf: "PDF", copied: "اتنسخ",
     sendTitle: "ابعت الطلب من Gmail بتاعك", toLabel: "إيميل الشركة أو الـ Recruiter",
@@ -86,6 +91,11 @@ const T = {
     cvPh: "Paste your full CV text: experience, education, skills, certificates…",
     cvHint: "Copy the text from your CV file (Word or PDF) and paste it here.", rememberCv: "Remember my CV on this device only",
     generate: "Write my application", working: "The panel is reviewing and the writer is writing… about a minute",
+    learnTitle: "Learning plan to close this gap:", weeks: "weeks",
+    jobsTitle: "Find a job", jobsHint: "Search remote jobs open to applicants worldwide. Pick one, review the application, and send it only when you approve.",
+    jobsPh: "e.g. data analyst", jobsSearch: "Search", jobsLoading: "Searching…", jobsNone: "No jobs found. Try a shorter search.",
+    jobsCredit: "Remote jobs from Remotive. Open the original posting before you apply.", jobsUse: "Prepare application", jobsOpen: "Original posting",
+    jobsPicked: "Job added below. Add your CV and press Write my application.",
     fit: "Fit", gaps: "Gaps and how to address them", panel: "Panel review", cvOut: "Tailored CV", clOut: "Cover letter",
     copy: "Copy", word: "Word", pdf: "PDF", copied: "Copied",
     sendTitle: "Send the application from your Gmail", toLabel: "Company or recruiter email",
@@ -145,6 +155,36 @@ async function api(path, opts = {}) {
   return body;
 }
 const errText = (e) => t("errors")[e.code] || t("errors").default;
+
+// ───────────── Job search (R9) ─────────────
+// The user picks a job, reviews the prepared application and only then sends it: nothing goes out without approval.
+let jobResults = [];
+async function searchJobsUi() {
+  const q = $("jobQuery").value.trim();
+  if (q.length < 2) return;
+  $("jobsMsg").textContent = t("jobsLoading");
+  $("jobsList").innerHTML = "";
+  try {
+    const { jobs } = await api("/api/jobs?q=" + encodeURIComponent(q));
+    jobResults = jobs;
+    $("jobsMsg").textContent = jobs.length ? t("jobsCredit") : t("jobsNone");
+    $("jobsList").innerHTML = jobs.map((j, i) =>
+      `<div class="job"><b>${esc(j.title)}</b> · ${esc(j.company)} <span class="hint">· ${esc(j.location)} · ${esc(j.published)}</span>` +
+      `<div class="hint">${esc(j.snippet)}…</div>` +
+      `<button class="btn small" data-job="${i}">${esc(t("jobsUse"))}</button> ` +
+      `<a href="${esc(j.url)}" target="_blank" rel="noopener">${esc(t("jobsOpen"))}</a></div>`).join("");
+  } catch (e) { $("jobsMsg").textContent = errText(e); }
+}
+$("jobSearchBtn").onclick = searchJobsUi;
+$("jobQuery").addEventListener("keydown", (e) => { if (e.key === "Enter") searchJobsUi(); });
+$("jobsList").addEventListener("click", (e) => {
+  const i = e.target?.dataset?.job;
+  if (i === undefined) return;
+  const j = jobResults[+i];
+  $("postingText").value = `${j.title} - ${j.company} (${j.location})\nApply: ${j.url}\n\n${j.posting}`;
+  $("postingText").scrollIntoView({ behavior: "smooth", block: "center" });
+  $("jobsMsg").textContent = t("jobsPicked");
+});
 
 // ───────────── Auth ─────────────
 $("googleBtn").onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch((e) => alert(e.message));
@@ -246,6 +286,24 @@ $("generateBtn").onclick = async () => {
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+// Learning plan per gap: the model gives only a topic; we build search links to known free/low-cost
+// platforms, so no course URL is ever invented.
+const LEARN_SITES = [
+  ["Coursera", (q) => "https://www.coursera.org/search?query=" + encodeURIComponent(q)],
+  ["edX", (q) => "https://www.edx.org/search?q=" + encodeURIComponent(q)],
+  ["Maharah Tech", (q) => "https://maharatech.gov.eg/course/search.php?search=" + encodeURIComponent(q)],
+  ["YouTube", (q) => "https://www.youtube.com/results?search_query=" + encodeURIComponent(q + " course")],
+];
+function learnHtml(items) {
+  const list = (Array.isArray(items) ? items : []).filter((x) => x && x.topic).slice(0, 2);
+  if (!list.length) return "";
+  return `<div class="learn"><b>${esc(t("learnTitle"))}</b>` + list.map((x) => {
+    const weeks = Number.isFinite(+x.weeks) && +x.weeks > 0 ? ` · ~${Math.round(+x.weeks)} ${esc(t("weeks"))}` : "";
+    const links = LEARN_SITES.map(([n, u]) => `<a href="${esc(u(x.topic))}" target="_blank" rel="noopener">${n}</a>`).join(" · ");
+    return `<div class="learn-item">${esc(x.topic)} <span class="hint">(${esc(x.kind || "course")}${weeks})</span><br>${links}</div>`;
+  }).join("") + `</div>`;
+}
+
 function showResult(out) {
   state.current = out;
   const p = out.panel || {}, job = p.job || {}, d = out.documents || {};
@@ -253,7 +311,8 @@ function showResult(out) {
   $("resSummary").textContent = p.fit_summary || "";
   $("resScore").textContent = Number.isFinite(p.fit_score) ? Math.round(p.fit_score) + "%" : "–";
   $("resGaps").innerHTML = (p.gaps || []).map((g) =>
-    `<p><span class="pill ${g.status === "missing" ? "missing" : "weak"}">${esc(g.status)}</span> <b>${esc(g.requirement)}</b><br><span class="hint">${esc(g.advice)}</span></p>`
+    `<p><span class="pill ${g.status === "missing" ? "missing" : "weak"}">${esc(g.status)}</span> <b>${esc(g.requirement)}</b><br><span class="hint">${esc(g.advice)}</span></p>` +
+    learnHtml(g.learn)
   ).join("") || "–";
   $("resExperts").innerHTML = (p.experts || []).map((x) =>
     `<p><b>${esc(x.role)}</b>: ${esc(x.verdict)}</p><ul>${(x.notes || []).map((n) => `<li>${esc(n)}</li>`).join("")}</ul>`
