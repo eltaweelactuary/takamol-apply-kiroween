@@ -1,7 +1,8 @@
 # End-to-end smoke test against the live Worker with a throwaway Firebase user.
 # Creates the user, grants 1 test credit in D1, runs one generation, then deletes everything.
 $ErrorActionPreference = 'Stop'
-$apiKey = 'AIzaSyAzE9lUwQl2iZDWlV5NCyxe3gr9DOKfIFc'   # public Firebase web key
+$apiKey = $env:FIREBASE_WEB_API_KEY   # Firebase web API key of your project (see web/config.js)
+if (-not $apiKey) { throw 'Set FIREBASE_WEB_API_KEY first' }
 $api = 'https://takamol-apply-api.atomiceltaweel.workers.dev'
 $wr = Join-Path $PSScriptRoot '..\node_modules\.bin\wrangler.cmd'
 $email = "e2e-$([guid]::NewGuid().ToString('N').Substring(0,8))@example.com"
