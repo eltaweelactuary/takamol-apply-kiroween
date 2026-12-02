@@ -6,6 +6,7 @@ import {
 import { generate } from "./gemini.js";
 import { prepareSend, markSend, listSends, handleTrackingHit, cleanupSends, deleteSends } from "./tracking.js";
 import { validateJobQuery, searchJobs } from "./jobs.js";
+import { deliverSend, directSendEnabled } from "./mailer.js";
 
 const LIMITS = { cvChars: 30000, postingChars: 20000, images: 4, imageBytes: 4 * 1024 * 1024 };
 const IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp"];
@@ -15,6 +16,7 @@ const STATUS = {
   unauthorized: 401, forbidden: 403, no_credits: 402, trial_cap_reached: 429,
   bad_request: 400, bad_package: 400, payment_not_pending: 409, not_found: 404,
   gemini_failed: 502, gemini_auth: 500, send_cap_reached: 429, upstream_error: 502,
+  direct_send_off: 503, send_failed: 502,
 };
 
 function cors(env) {
@@ -64,7 +66,7 @@ async function handle(request, env, ctx) {
     if (hit) return hit;
   }
   if (url.pathname === "/api/packages") {
-    return json(env, 200, { packages: PACKAGES, instapay: env.INSTAPAY_HANDLE || "", geminiTier: env.GEMINI_TIER || "paid" });
+    return json(env, 200, { packages: PACKAGES, instapay: env.INSTAPAY_HANDLE || "", geminiTier: env.GEMINI_TIER || "paid", directSend: directSendEnabled(env) });
   }
 
   const token = (request.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
@@ -146,6 +148,10 @@ async function handle(request, env, ctx) {
   }
   if (url.pathname === "/api/sends" && request.method === "GET") {
     return json(env, 200, { sends: await listSends(db, user.uid) });
+  }
+  const deliverMatch = url.pathname.match(/^\/api\/sends\/([0-9a-f-]{36})\/deliver$/);
+  if (deliverMatch && request.method === "POST") {
+    return json(env, 200, await deliverSend(env, db, user, deliverMatch[1], await readJson(request, 12 * 1024 * 1024)));
   }
   const sendMatch = url.pathname.match(/^\/api\/sends\/([0-9a-f-]{36})\/result$/);
   if (sendMatch && request.method === "POST") {

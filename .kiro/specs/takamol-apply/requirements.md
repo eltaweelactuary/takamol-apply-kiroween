@@ -61,5 +61,12 @@ As a job seeker, I want to sign in with Google or an email link, so that my cred
 - THE SYSTEM SHALL build course links as search links on known platforms (Coursera, edX, Maharah Tech, YouTube) and SHALL NOT show a course URL written by the model.
 - THE SYSTEM SHALL NOT add a gap item (skill, language, section) to the tailored CV unless the CV already states it.
 
+### R11. Approved sending from the Takamol mail domain, disclosed tracking, PDF output
+- THE SYSTEM SHALL send an application only after the user presses "Approve and send" and confirms; the Worker SHALL refuse a delivery without `approved: true`.
+- WHEN direct sending is configured, THE SYSTEM SHALL send from the Takamol mail domain with the user's name in the From label and the user's verified email as Reply-To, and only to the recipient registered for that send.
+- WHEN direct sending is not configured, THE SYSTEM SHALL fall back to the user's own Gmail (R7).
+- THE SYSTEM SHALL add a visible disclosure to every tracked email and to every tracked PDF stating that opens and link clicks are recorded.
+- WHEN a document has no Arabic text, THE SYSTEM SHALL attach a text-based PDF with clickable links; Arabic documents SHALL be attached as Word.
+
 ## Out of scope for v1
 Job-board scraping, B2B dashboard, card payment gateway (after company registration).

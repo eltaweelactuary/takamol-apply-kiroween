@@ -75,5 +75,6 @@ export async function verifyIdToken(token, projectId) {
     uid: payload.sub,
     email: (payload.email || "").toLowerCase(),
     emailVerified: payload.email_verified === true,
+    name: typeof payload.name === "string" ? payload.name : "",
   };
 }

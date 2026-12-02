@@ -23,8 +23,8 @@ Job seekers in Egypt and the Gulf send one generic CV to dozens of postings. Rec
 4. **A learning plan for every gap:** a topic, the kind (course, certificate, practice) and the weeks it takes, with search links to Coursera, edX, Maharah Tech and YouTube. The model never writes course URLs.
 5. **You get a tailored CV and cover letter.** They only rephrase and reorder what is in your CV. Skills you lack stay in the gap report and are never added to the CV.
 6. **Export:** copy, download a real Word file (.docx), or print to PDF.
-7. **Approve, then send from your own Gmail** with both documents attached. Nothing is sent until you review and press Send. The Gmail token stays in your browser tab and never reaches our server.
-8. **Track it:** see if the email was opened and which links were clicked.
+7. **Approve, then send.** Nothing is sent until you press "Approve and send" and confirm. The email goes out in your name from the Takamol mail domain with replies to your own address, or from your own Gmail as a fallback. Attachments are text-based PDFs with clickable links (Word for Arabic documents).
+8. **Track it, openly:** see if the email was opened and which links were clicked. Every tracked email and PDF carries a visible line telling the recipient that opens and clicks are recorded.
 
 The interface is Arabic-first (right-to-left) with a full English version.
 
@@ -40,7 +40,9 @@ One app joins parts that do not usually meet:
 | Firebase Auth | Google sign-in; the Worker verifies every ID token |
 | Gemini (JSON mode, model fallback) | Three-expert panel and document writer |
 | Hand-built OOXML + ZIP writer (`web/docx.js`) | Real .docx files built in the browser with no library |
-| Gmail API (`gmail.send` scope only) | Sends from the user's own mailbox with attachments |
+| Resend API from the Worker | Approved sends from the Takamol mail domain, Reply-To the candidate |
+| Gmail API (`gmail.send` scope only) | Fallback: sends from the user's own mailbox |
+| pdf-lib in the browser (`web/pdf.js`) | Text-based PDF attachments with clickable, tracked links |
 | Tracking pixel + link redirects | Open and click tracking, per email and per link |
 | Android Trusted Web Activity (`android/`) | The same app as an Android package |
 | InstaPay reference + admin approval | Local payment without a stored card |

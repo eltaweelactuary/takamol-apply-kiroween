@@ -6,6 +6,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 import { FIREBASE_CONFIG, API_BASE } from "./config.js";
 import { markdownToDocx, URL_RE, normUrl } from "./docx.js";
+import { markdownToPdf, hasArabic } from "./pdf.js";
 
 const auth = getAuth(initializeApp(FIREBASE_CONFIG));
 const $ = (id) => document.getElementById(id);
@@ -40,9 +41,9 @@ const T = {
     fit: "التوافق", gaps: "الفجوات وإزاي تعالجها", panel: "رأي اللجنة", cvOut: "الـ CV المفصّل", clOut: "خطاب التقديم",
     copy: "نسخ", word: "Word", pdf: "PDF", copied: "اتنسخ",
     sendTitle: "ابعت الطلب من Gmail بتاعك", toLabel: "إيميل الشركة أو الـ Recruiter",
-    sendBtn: "ابعت دلوقتي (CV + خطاب مرفقين Word)",
-    sendHint: "الإيميل بيتبعت من حساب Gmail بتاعك نفسه، وبيظهر في Sent عندك. أول مرة جوجل هيطلب إذن الإرسال بس (gmail.send)، ومش بنقدر نقرا إيميلاتك. فيه صورة شفافة صغيرة ولينكات بتعدّي علينا عشان نقولك اتفتح ولا لأ واتضغط على أنهي لينك.",
-    confirmSend: (to) => `هيتبعت دلوقتي لـ ${to} ومعاه الـ CV والخطاب. أكيد؟`,
+    sendBtn: "وافق وابعت (CV + خطاب التقديم)",
+    sendHint: "مفيش حاجة بتتبعت غير بعد ما توافق. الإيميل بيطلع باسمك من بريد Takamol والرد بيرجعلك على إيميلك، أو من Gmail بتاعك لو بريد Takamol مش متاح. الإيميل والـ CV فيهم تتبع معلن: سطر صغير بيقول للمستلم إن الفتح والضغطات بتتسجل.",
+    confirmSend: (to) => `موافقتك: هيتبعت الطلب لـ ${to} ومعاه الـ CV وخطاب التقديم. الإيميل والروابط فيها تتبع معلن للفتح والضغطات. توافق؟`,
     sending: "بنجهّز المرفقات وبنبعت…", sent: (n) => `اتبعت ومعاه ${n} مرفق. تابعه في جدول المتابعة تحت.`,
     sendsTitle: "متابعة الإيميلات اللي اتبعتت", refresh: "تحديث", hSent: "اتبعت", hOpened: "اتفتح؟", hClicks: "ضغطات اللينكات",
     opened: "اتفتح", notOpened: "لسه", noLinks: "مفيش لينكات", noSends: "لسه مابعتش أي إيميل من هنا.",
@@ -99,9 +100,9 @@ const T = {
     fit: "Fit", gaps: "Gaps and how to address them", panel: "Panel review", cvOut: "Tailored CV", clOut: "Cover letter",
     copy: "Copy", word: "Word", pdf: "PDF", copied: "Copied",
     sendTitle: "Send the application from your Gmail", toLabel: "Company or recruiter email",
-    sendBtn: "Send now (CV + cover letter attached as Word)",
-    sendHint: "The email goes out from your own Gmail and appears in your Sent folder. The first time, Google asks for send-only permission (gmail.send); we cannot read your mail. A tiny transparent image and links routed through us tell you whether it was opened and which link was clicked.",
-    confirmSend: (to) => `Send it now to ${to} with your CV and cover letter?`,
+    sendBtn: "Approve and send (CV + cover letter)",
+    sendHint: "Nothing is sent until you approve. The email goes out in your name from the Takamol mail domain and replies come to your own email (or from your own Gmail if Takamol mail is not available). Tracking is disclosed: a short line tells the recipient that opens and link clicks are recorded.",
+    confirmSend: (to) => `Your approval: send the application to ${to} with your CV and cover letter? The email and links carry disclosed open and click tracking.`,
     sending: "Preparing attachments and sending…", sent: (n) => `Sent with ${n} attachment(s). Follow it in the tracking table below.`,
     sendsTitle: "Sent emails: opens and clicks", refresh: "Refresh", hSent: "Sent", hOpened: "Opened?", hClicks: "Link clicks",
     opened: "Opened", notOpened: "Not yet", noLinks: "No links", noSends: "You have not sent any email from here yet.",
@@ -224,7 +225,7 @@ async function refresh() {
 
 async function loadPackages() {
   const p = await api("/api/packages");
-  Object.assign(state, { packages: p.packages, instapay: p.instapay, tier: p.geminiTier });
+  Object.assign(state, { packages: p.packages, instapay: p.instapay, tier: p.geminiTier, directSend: p.directSend === true });
   $("tierNotice").classList.toggle("hidden", state.tier !== "free");
   renderPlans();
 }
@@ -392,6 +393,18 @@ function collectLinks() {
   const all = [d.email_body, d.cv_markdown, d.cover_letter].join("\n").match(URL_RE) || [];
   return [...new Set(all)].slice(0, 20);
 }
+const DISCLOSURE = "Sent with Takamol Apply on the candidate's behalf. This email and the attached CV use open and link-click tracking so the candidate knows the application was received. No other data about you is collected. Privacy: https://takamol-apply.pages.dev/privacy.html";
+const DOC_FOOTER = "Links in this document are tracked by Takamol Apply so the candidate knows they were opened.";
+async function buildFiles(linkMap) {
+  const d = state.current?.documents || {};
+  const out = [];
+  for (const which of ["cv", "cl"]) {
+    if (which === "cl" && !(d.cover_letter || "").trim()) continue;
+    if (hasArabic(docText(which))) out.push({ name: docFileName(which), blob: docxBlob(which, linkMap) });
+    else out.push({ name: docFileName(which).replace(/\.docx$/, ".pdf"), blob: await markdownToPdf(docText(which), { linkMap, footer: DOC_FOOTER }) });
+  }
+  return out;
+}
 function bodyHtml(text, linkMap, pixel) {
   let html = "", last = 0;
   for (const m of text.matchAll(URL_RE)) {
@@ -402,6 +415,7 @@ function bodyHtml(text, linkMap, pixel) {
   html += esc(text.slice(last));
   const dir = /[\u0600-\u06FF]/.test(text) ? "rtl" : "ltr";
   return `<div dir="${dir}" style="font-family:Arial,sans-serif;font-size:14px;line-height:1.5">${html.replace(/\r?\n/g, "<br>")}</div>` +
+    `<p style="font-family:Arial,sans-serif;font-size:11px;color:#777;border-top:1px solid #ddd;padding-top:6px;margin-top:18px">${esc(DISCLOSURE)}</p>` +
     `<img src="${pixel}" width="1" height="1" alt="" style="display:block;width:1px;height:1px;border:0">`;
 }
 async function buildMime({ to, subject, text, html, files }) {
@@ -443,21 +457,27 @@ $("sendBtn").onclick = async () => {
   $("sendMsg").innerHTML = '<span class="spinner"></span> ' + t("sending");
   let prepared = null;
   try {
-    await gmailToken(); // ask for Gmail permission first, so a refusal does not leave a record behind
+    if (!state.directSend) await gmailToken(); // ask for Gmail permission first, so a refusal does not leave a record behind
     const links = collectLinks();
     prepared = await api("/api/sends", { method: "POST", body: JSON.stringify({ to, subject: d.email_subject || "", runId: state.current?.id || null, links: links.map(normUrl) }) });
     const linkMap = Object.fromEntries(links.map((u, i) => [u, prepared.links[i]]));
-    const text = (d.email_body || "").replace(URL_RE, (u) => linkMap[u] || u);
-    const files = [{ name: docFileName("cv"), blob: docxBlob("cv", linkMap) }];
-    if ((d.cover_letter || "").trim()) files.push({ name: docFileName("cl"), blob: docxBlob("cl", linkMap) });
-    const raw = await buildMime({ to, subject: d.email_subject || "Job application", text, html: bodyHtml(d.email_body || "", linkMap, prepared.pixel), files });
-    await gmailSend(raw);
-    await api(`/api/sends/${prepared.id}/result`, { method: "POST", body: JSON.stringify({ ok: true }) });
+    const text = (d.email_body || "").replace(URL_RE, (u) => linkMap[u] || u) + "\n\n--\n" + DISCLOSURE;
+    const files = await buildFiles(linkMap);
+    const subject = d.email_subject || "Job application";
+    const html = bodyHtml(d.email_body || "", linkMap, prepared.pixel);
+    if (state.directSend) {
+      const attachments = [];
+      for (const f of files) attachments.push({ filename: f.name, content: b64(new Uint8Array(await f.blob.arrayBuffer())) });
+      await api(`/api/sends/${prepared.id}/deliver`, { method: "POST", body: JSON.stringify({ approved: true, subject, text, html, attachments }) });
+    } else {
+      await gmailSend(await buildMime({ to, subject, text, html, files }));
+      await api(`/api/sends/${prepared.id}/result`, { method: "POST", body: JSON.stringify({ ok: true }) });
+    }
     $("sendMsg").className = "hint ok";
     $("sendMsg").textContent = t("sent")(files.length);
     loadSends();
   } catch (e) {
-    if (prepared) api(`/api/sends/${prepared.id}/result`, { method: "POST", body: JSON.stringify({ ok: false }) }).catch(() => {});
+    if (prepared && !state.directSend) api(`/api/sends/${prepared.id}/result`, { method: "POST", body: JSON.stringify({ ok: false }) }).catch(() => {});
     $("sendMsg").className = "error";
     $("sendMsg").textContent = e.code === "auth/popup-closed-by-user" || e.code === "auth/cancelled-popup-request"
       ? t("errors").gmail_cancelled
